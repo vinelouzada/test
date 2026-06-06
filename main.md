@@ -57,9 +57,7 @@ existe uma notável escassez de ferramentas específicas tanto para o
 setor financeiro quanto para o português brasileiro, como apontado por
 [@santos2023finbert]. Este fator limita significativamente a eficácia
 das análises de sentimento para investidores e instituições que atuam no
-mercado nacional. Esta lacuna representa não apenas um desafio técnico,
-mas também uma oportunidade para o desenvolvimento de soluções adaptadas
-à realidade local.
+mercado nacional.
 
 Diante desse cenário, este artigo apresenta a *AraraFin*, uma ferramenta
 baseada em LLM para análise de sentimentos que atua no apoio à decisão
@@ -239,14 +237,10 @@ $$\begin{equation}
 \label{eq:fleiss}
 \end{equation}$$
 
-Onde $\bar{P}$ é a concordância média observada, calculada como a média
-das proporções de concordância entre todos os avaliadores para cada
-item, e $\bar{P_e}$ é a concordância esperada ao acaso, obtida a partir
-das proporções marginais de cada categoria sobre todos os avaliadores. O
-valor de $\kappa$ varia de $-1$ a $1$, sendo $\kappa = 1$ indicativo de
-concordância perfeita, $\kappa = 0$ de concordância equivalente à
-esperada ao acaso, e valores negativos sinalizam discordância
-sistemática. Os valores obtidos [^4] indicaram concordância moderada
+Onde $\bar{P}$ é a concordância média observada e $\bar{P_e}$ a concordância esperada ao acaso. 
+O valor de $\kappa$ varia de $-1$ a $1$, sendo $\kappa = 1$ concordância perfeita, $\kappa = 0$ 
+equivalente ao acaso e valores negativos indicativos de discordância sistemática. 
+Os valores obtidos [^4] indicaram concordância moderada
 para FIIs ($\kappa = 0{,}56$) e Ações ($\kappa = 0{,}57$), e
 concordância razoável para Renda Fixa ($\kappa = 0{,}35$), que reflete a
 maior subjetividade envolvida na interpretação desse domínio.
@@ -270,18 +264,10 @@ recente [@maritaca_modelos]. Por fim, o **Sabiazinho 3** é um modelo
 projetado para aplicações que priorizam velocidade e custo
 [@maritaca_modelos].
 
-Esses LLMs são baseados na arquitetura Transformer, com diferenças em
-capacidade de resolução de tarefas complexas, cobertura linguística e
-suporte multimodal. GPT-5.1 e GPT-5-mini são *reasoning models*
-otimizados para tarefas que exigem múltiplas etapas de processamento
-lógico, sendo o GPT-5-mini orientado à menor latência e custo
-computacional [@openai-docs]. GPT-4o é um modelo multimodal e
-multilíngue de propósito geral, capaz de processar texto, áudio e imagem
-em uma única arquitetura [@openai-docs]. Sabiá 3.1 e Sabiazinho 3 são
-LLMs especializados em português brasileiro, treinados por *continual
-learning* a partir de um modelo generalista com corpus contextualizado
-ao domínio brasileiro, sem mecanismos nativos de raciocínio deliberativo
-estendido [@maritaca_modelos]. A
+GPT-5.1 e GPT-5-mini são *reasoning models* que executam múltiplas etapas de processamento lógico, 
+enquanto GPT-4o é multimodal e de propósito geral [@openai-docs]. Sabiá 3.1 e Sabiazinho 3 são 
+especializados em português brasileiro por *continual learning*, 
+sem mecanismos nativos de raciocínio estendido [@maritaca_modelos]. A
 Tabela [\[tab:preco\]](#tab:preco){reference-type="ref"
 reference="tab:preco"} apresenta a estrutura de precificação dos modelos
 avaliados, onde os valores originalmente expressos em dólar americano
@@ -360,57 +346,100 @@ a partir dos 628 textos do dataset. Esse procedimento foi repetido para
 cada modelo avaliado, o que permitiu uma comparação sistemática sob
 condições equivalentes de execução.
 
-# *AraraFin*
+[//]: # (# *AraraFin*)
 
-Esta seção apresenta uma visão geral do desenvolvimento da *AraraFin*,
-com foco nas motivações que orientaram a escolha das tecnologias, da
-arquitetura, bem como dos aspectos relacionados à identidade visual e à
-interface web.
+[//]: # ()
+[//]: # (Esta seção apresenta uma visão geral do desenvolvimento da *AraraFin*,)
 
-## Tecnologias Utilizadas
+[//]: # (com foco nas motivações que orientaram a escolha das tecnologias, da)
 
-A solução foi desenvolvida segundo a arquitetura monolítica com
-*Server-Side Rendering* (SSR). O back-end utilizou *Spring Boot* 3.4.5 e
-*Java* 21, enquanto o front-end empregou *Thymeleaf* para a geração
-dinâmica de *HTML*. A integração com *LLMs* ocorreu por meio da
-biblioteca *Spring AI*, o que possibilitou o uso de modelos da *OpenAI*
-e da Maritaca AI. Os *prompts*, textos analisados e respostas foram
-armazenados em um banco de dados *MySQL*, e o código-fonte foi
-versionado no *GitHub*.
+[//]: # (arquitetura, bem como dos aspectos relacionados à identidade visual e à)
 
-A aplicação foi implantada na *Oracle Cloud*, em razão da
-disponibilidade de recursos gratuitos (*Always Free*), que permitiram o
-uso da instância *VM.Standard.E2.1.Micro* (1 OCPU e 1 GB de memória) e
-do serviço *MySQL HeatWave* (50 GB de armazenamento, 1 ECPU e 8 GB de
-memória). A infraestrutura utilizou contêineres *Docker*, *NGINX* como
-*proxy* reverso e *Cloudflare* para gestão de DNS. As tecnologias foram
-selecionadas com base em critérios de custo-benefício e na experiência
-prévia dos autores.
+[//]: # (interface web.)
 
-## Identidade Visual e Interface Web
+[//]: # ()
+[//]: # (## Tecnologias Utilizadas)
 
-A identidade visual da *AraraFin* foi produzida para remeter ao contexto
-brasileiro; para isso, foi utilizada como elemento simbólico a
-arara-azul, bem como uma paleta de cores inspirada na bandeira nacional.
-O nome da solução resulta da combinação entre "Arara" e "Financeiro". A
-tipografia *Sora* [^6] foi escolhida por ser gratuita e amplamente
-compatível com navegadores. A interface [^7] adota padrões de *design*
-comuns a plataformas como *ChatGPT* e *Gemini*, com o objetivo de
-reduzir a curva de aprendizado e favorecer a usabilidade. A
-Figura [\[fig:identidade\]](#fig:identidade){reference-type="ref"
-reference="fig:identidade"} apresenta o resumo da identidade visual, e a
-Figura [3](#fig:interface){reference-type="ref"
-reference="fig:interface"}, a interface.
+[//]: # ()
+[//]: # (A solução foi desenvolvida segundo a arquitetura monolítica com)
 
-<figure id="fig:interface" data-latex-placement="htbp">
-<div class="minipage">
-<embed src="./ararafin-artigo copy.pdf" />
-</div>
-<div class="minipage">
-<img src="./interface da tela.png" />
-</div>
-<figcaption>Interface da <em>AraraFin</em>.</figcaption>
-</figure>
+[//]: # (*Server-Side Rendering* &#40;SSR&#41;. O back-end utilizou *Spring Boot* 3.4.5 e)
+
+[//]: # (*Java* 21, enquanto o front-end empregou *Thymeleaf* para a geração)
+
+[//]: # (dinâmica de *HTML*. A integração com *LLMs* ocorreu por meio da)
+
+[//]: # (biblioteca *Spring AI*, o que possibilitou o uso de modelos da *OpenAI*)
+
+[//]: # (e da Maritaca AI. Os *prompts*, textos analisados e respostas foram)
+
+[//]: # (armazenados em um banco de dados *MySQL*, e o código-fonte foi)
+
+[//]: # (versionado no *GitHub*.)
+
+[//]: # ()
+[//]: # (A aplicação foi implantada na *Oracle Cloud*, em razão da)
+
+[//]: # (disponibilidade de recursos gratuitos &#40;*Always Free*&#41;, que permitiram o)
+
+[//]: # (uso da instância *VM.Standard.E2.1.Micro* &#40;1 OCPU e 1 GB de memória&#41; e)
+
+[//]: # (do serviço *MySQL HeatWave* &#40;50 GB de armazenamento, 1 ECPU e 8 GB de)
+
+[//]: # (memória&#41;. A infraestrutura utilizou contêineres *Docker*, *NGINX* como)
+
+[//]: # (*proxy* reverso e *Cloudflare* para gestão de DNS. As tecnologias foram)
+
+[//]: # (selecionadas com base em critérios de custo-benefício e na experiência)
+
+[//]: # (prévia dos autores.)
+
+[//]: # ()
+[//]: # (## Identidade Visual e Interface Web)
+
+[//]: # ()
+[//]: # (A identidade visual da *AraraFin* foi produzida para remeter ao contexto)
+
+[//]: # (brasileiro; para isso, foi utilizada como elemento simbólico a)
+
+[//]: # (arara-azul, bem como uma paleta de cores inspirada na bandeira nacional.)
+
+[//]: # (O nome da solução resulta da combinação entre "Arara" e "Financeiro". A)
+
+[//]: # (tipografia *Sora* [^6] foi escolhida por ser gratuita e amplamente)
+
+[//]: # (compatível com navegadores. A interface [^7] adota padrões de *design*)
+
+[//]: # (comuns a plataformas como *ChatGPT* e *Gemini*, com o objetivo de)
+
+[//]: # (reduzir a curva de aprendizado e favorecer a usabilidade. A)
+
+[//]: # (Figura [\[fig:identidade\]]&#40;#fig:identidade&#41;{reference-type="ref")
+
+[//]: # (reference="fig:identidade"} apresenta o resumo da identidade visual, e a)
+
+[//]: # (Figura [3]&#40;#fig:interface&#41;{reference-type="ref")
+
+[//]: # (reference="fig:interface"}, a interface.)
+
+[//]: # ()
+[//]: # (<figure id="fig:interface" data-latex-placement="htbp">)
+
+[//]: # (<div class="minipage">)
+
+[//]: # (<embed src="./ararafin-artigo copy.pdf" />)
+
+[//]: # (</div>)
+
+[//]: # (<div class="minipage">)
+
+[//]: # (<img src="./interface da tela.png" />)
+
+[//]: # (</div>)
+
+[//]: # (<figcaption>Interface da <em>AraraFin</em>.</figcaption>)
+
+[//]: # (</figure>)
 
 # Resultados
 
@@ -457,8 +486,7 @@ reference="tab:comparacao-gpt-sabia"}, observa-se que o *GPT-4o*
 apresentou o melhor desempenho global, ao concentrar os maiores valores
 nas métricas avaliadas e na maioria dos domínios considerados. Esse
 resultado sugere maior robustez do modelo na identificação de
-sentimentos em diferentes contextos do mercado financeiro, uma
-característica desejável para a aplicação proposta. Entretanto, essa
+sentimentos em diferentes contextos do mercado financeiro. Entretanto, essa
 superioridade não se manifestou de forma homogênea no domínio de FIIs,
 especificamente em termos de Acurácia, o *Sabiazinho 3* apresentou
 desempenho superior ao do *GPT-4o*, além de valores equivalentes nas
@@ -476,9 +504,7 @@ reference="tab:preco"}, observa-se que o desempenho adicional do
 *GPT-4o* está associado a um custo substancialmente mais elevado por
 milhão de *tokens*, tanto na entrada quanto na saída. Nesse contexto, o
 *Sabiazinho 3* destaca-se por apresentar desempenho próximo ao do
-*GPT-4o*, aliado a um custo significativamente inferior. Essa relação o
-posiciona como a alternativa mais eficiente sob a ótica de
-custo-benefício para aplicações em escala. No caso do *GPT-5-mini*,
+*GPT-4o*, aliado a um custo significativamente inferior. No caso do *GPT-5-mini*,
 apesar do menor custo, apresentou desempenho inferior nas métricas
 avaliadas, com redução mais acentuada na Acurácia de Renda Fixa. Esse
 resultado sugere que a economia proporcionada por esse modelo tende a
@@ -510,9 +536,7 @@ reference="fig:tempo-total"}.
 <figcaption>Tempo total de 1884 classificações por LLM.</figcaption>
 </figure>
 
-Este resultado reflete no tempo médio que a *AraraFin* levou para
-classificar cada notícia para cada *LLM*. O GPT-5-mini registrou a maior
-média, com 8.06 segundos por notícia, enquanto o *Sabiazinho-3* foi o
+O GPT-5-mini registrou a maior média, com 8.06 segundos por notícia, enquanto o *Sabiazinho-3* foi o
 mais eficiente, com apenas 1.05 segundos por item, conforme mostra a
 Figura [5](#fig:tempo-por-seg){reference-type="ref"
 reference="fig:tempo-por-seg"}.
@@ -582,14 +606,7 @@ erroneamente como positivo. O mesmo se aplicou a notícias sobre o
 aumento da taxa SELIC, que foram interpretadas como positivas, mesmo que
 o impacto dependa do tipo de ativo analisado.
 
-Nesse sentido, *AraraFin* se mostra uma ferramenta mais eficaz para o
-investidor brasileiro, especialmente na análise de notícias relacionadas
-às opções de investimento mais populares no país. Embora o
-*FinBERT-PT-BR* seja um modelo treinado em língua portuguesa, sua
-abordagem generalista no tratamento do sentimento financeiro revela
-limitações importantes. *AraraFin*, por sua vez, considera as nuances
-semânticas e contextuais específicas do mercado nacional, e demonstra
-ser mais adequada como ferramenta de apoio à tomada de decisão.
+Esses resultados evidenciam que a abordagem generalista do *FinBERT-PT-BR* é insuficiente para capturar as nuances semânticas específicas de cada domínio de investimento, o que reforça a relevância da segmentação adotada pela *AraraFin*.
 
 # Conclusão
 
@@ -608,11 +625,7 @@ instruções fornecidas ao modelo.
 A ferramenta contribui para preencher uma lacuna identificada na literatura, marcada
 pela escassez de soluções voltadas à Análise de Sentimentos em textos
 financeiros escritos em português: um domínio dinâmico e repleto de
-nuances específicas. Além disso, a *AraraFin* oferece maior transparência nas classificações em relação
-a ferramentas frequentemente descritas como "caixas-pretas", conforme
-apontado por [@jim2024recent].
-A aplicação desenvolvida evidencia as justificativas que sustentam cada
-classificação, por isso promove uma maior confiabilidade. Este trabalho
+nuances específicas. Além disso, a *AraraFin* oferece maior transparência nas classificações em relação a ferramentas frequentemente descritas como "caixas-pretas" [@jim2024recent], pois evidencia as justificativas de cada classificação. Este trabalho
 disponibiliza ainda, como contribuição à comunidade, o *dataset* anotado
 manualmente com 628 notícias financeiras classificadas por domínio de
 investimento[^1], com o objetivo de fomentar pesquisas futuras neste campo.
@@ -620,8 +633,7 @@ investimento[^1], com o objetivo de fomentar pesquisas futuras neste campo.
 De modo geral, os resultados obtidos foram satisfatórios, especialmente
 pela capacidade da solução de lidar com eventos cuja carga semântica
 varia conforme o contexto, o que evidencia limitações presentes em
-modelos como o *FinBERT-PT-BR*. Este trabalho abre perspectivas para
-desenvolvimentos futuros com amplo potencial de evolução.
+modelos como o *FinBERT-PT-BR*.
 
 Espera-se que versões futuras da ferramenta incorporem dados
 multimodais, tais como áudios, vídeos e imagens, e ampliem a cobertura
