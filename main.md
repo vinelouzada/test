@@ -5,8 +5,8 @@ brasileiro. A proposta realiza a classificação de sentimentos de forma
 sensível ao domínio, por meio de *prompts* especializados para Renda
 Fixa, Fundo de Investimentos Imobiliários (FIIs) e Ações. Para a
 avaliação experimental, foi construído um *dataset* de notícias anotado
-manualmente. Os resultados indicam que a *AraraFin* supera de forma
-consistente o *FinBERT-PT-BR* em todas as modalidades analisadas, com
+manualmente. Os resultados indicam que a *AraraFin* obteve resultados superiores aos do
+*FinBERT-PT-BR* em todas as modalidades analisadas, com
 ganhos de acurácia superiores a 100% em FIIs e Renda Fixa, e de 12% em
 Ações. Além disso, a análise evidencia que modelos menores podem
 alcançar desempenho competitivo quando combinados a *prompts* adequados,
@@ -32,10 +32,15 @@ processo que analisa as palavras e o contexto para determinar a
 polaridade (positiva, negativa ou neutra), bem como quantifica opiniões
 subjetivas em dados mensuráveis [@caseli2024processamento].
 
-No entanto, a aplicação da análise de sentimentos em textos financeiros
-apresenta desafios significativos decorrentes das particularidades
-linguísticas e contextuais do domínio. Conforme evidenciado por
-[@mahendran2025comparative], os modelos de linguagem requerem adaptações
+Textos financeiros, como notícias, relatórios de analistas e publicações em redes sociais, 
+possuem uma característica singular: capturam expectativas e reações emocionais dos agentes 
+de mercado antes que essas percepções se reflitam nos preços dos ativos. Isso posiciona a 
+análise de sentimentos não apenas como técnica de mineração de texto, mas como componente 
+preditivo em sistemas de apoio à decisão de investimento, aplicável a ações, títulos de 
+renda fixa e fundos imobiliários [@darwish2025stockforecasting]. Contudo, essa 
+aplicabilidade traz consigo desafios específicos do domínio financeiro.
+
+Conforme evidenciado por[@mahendran2025comparative], os modelos de linguagem requerem adaptações
 substanciais para diferentes mercados regionais e idiomas, uma vez que a
 terminologia financeira assume significados específicos e nuances
 interpretativas que variam conforme o contexto cultural e econômico.
@@ -63,10 +68,10 @@ relevante no domínio financeiro em português brasileiro, com adaptação
 da análise de sentimentos aos contextos específicos das três modalidades
 de investimento mais populares no país: Renda Fixa, Fundos de
 Investimento Imobiliário (FIIs) e Ações [@anbima2024]. Além disso, o
-trabalho avalia a escolha de uma LLM a ser integrada, com base no
+trabalho avalia a escolha de um LLM a ser integrado, com base no
 desempenho e na relação custo-benefício. Os resultados indicam que a
-*AraraFin* supera a ferramenta de referência da área em todas as
-modalidades avaliadas, com ganhos expressivos de acurácia, e que o
+*AraraFin* obteve desempenho superior ao da ferramenta de referência da área
+em todas as modalidades avaliadas, com ganhos de acurácia, e que o
 *Sabiazinho 3* oferece a melhor relação custo-benefício entre os modelos
 avaliados.
 
@@ -167,32 +172,59 @@ A coleta dos dados foi realizada por meio de um processo automatizado de
 *web scraping* [^2], aplicado a quatro veículos especializados em
 economia e mercado financeiro: *InfoMoney*, *FIIs Notícias*,
 *MoneyTimes* e *CNN Brasil*. O procedimento foi executado diariamente ao
-longo de um período de vinte dias, entre 15 de agosto e 04 de setembro
+longo de um período de 24 dias, entre 12 de agosto e 05 de setembro
 de 2025. Para cada notícia coletada, foram armazenados o título, o
 conteúdo textual, a data de publicação, a data de coleta, a fonte e a
 respectiva URL, de modo a garantir rastreabilidade e organização do
 conjunto de dados. Inicialmente, foram obtidos 780 textos. Em seguida,
-aplicou-se uma etapa de pré-processamento para remoção de duplicatas e
-registros incompletos. Após essa etapa de limpeza, o conjunto final
+aplicou-se uma etapa de pré-processamento automatizada por meio de um
+script em Python, responsável pela remoção de duplicatas e de registros
+com corpo textual vazio. Após essa etapa de limpeza, o conjunto final
 passou a conter 628 textos, aos quais foi acrescentado um campo
 adicional contendo um resumo do conteúdo original, elaborado com o
-auxílio de um LLM. Esse procedimento visa facilitar o processo de
-classificação manual e reduzir o custo com *tokens* [^3] associado às
-etapas posteriores de avaliação.
+auxílio de um LLM. Tanto a classificação manual realizada pelos
+avaliadores quanto as classificações automatizadas executadas pelos
+modelos nas etapas experimentais utilizaram esses resumos como entrada,
+o que contribui para a redução do custo com *tokens* [^3] e para a
+padronização do processo de avaliação.
 
-A classificação do conjunto de dados foi realizada manualmente por
-quatro avaliadores, dos quais três eram engenheiros e um profissional
-credenciado atuante no mercado financeiro. Cada avaliador realizou a
-classificação de forma independente e atribuiu a cada notícia uma
-categoria de impacto (positivo, negativo ou neutro) em relação a cada
-uma das modalidades de investimento analisadas. Para a definição do
+A composição do *dataset* final apresenta a seguinte distribuição por
+fonte: *MoneyTimes* (299 notícias, 47,6%), *InfoMoney* (141 notícias,
+22,5%), *FIIs Notícias* (122 notícias, 19,4%) e *CNN Brasil* (66
+notícias, 10,5%). A classificação do conjunto de dados foi realizada
+manualmente por quatro avaliadores, dos quais três são engenheiros e um
+profissional credenciado atuante no mercado financeiro. Cada avaliador
+realizou a classificação de forma independente e atribuiu a cada notícia
+uma categoria de impacto (positivo, negativo ou neutro) em relação a
+cada uma das modalidades de investimento analisadas. Para a definição do
 rótulo final, adotou-se o critério da moda, no qual a classe mais
 frequentemente atribuída pelos avaliadores para cada texto e domínio foi
 considerada como rótulo definitivo. Nos casos em que houve empate entre
 as classificações, a anotação fornecida pelo especialista do mercado
-financeiro foi utilizada como critério de desempate. Esse procedimento
-contribuiu para aumentar a consistência e a confiabilidade do conjunto
-de dados anotado.
+financeiro foi utilizada como critério de desempate. A escolha metodológica
+de incluir múltiplos avaliadores, ao invés de depender exclusivamente do
+especialista, justifica-se pela necessidade de mitigar possíveis vieses
+individuais e reduzir o risco de erro sistemático, dado que mesmo
+profissionais experientes estão sujeitos a interpretações enviesadas em
+determinados contextos. Esse procedimento contribuiu para aumentar a
+consistência e a confiabilidade do conjunto de dados anotado.
+
+Em relação à distribuição das classes de sentimento resultantes em cada
+domínio, observa-se que, para Renda Fixa, predominam classificações
+neutras (90,0%), seguidas de positivas (6,1%) e negativas (4,0%). No
+domínio de FIIs, a distribuição é de 65,0% neutras, 25,6% positivas e
+9,4% negativas. Já no domínio de Ações, verifica-se maior equilíbrio
+entre as classes: 45,7% neutras, 31,1% positivas e 23,2% negativas.
+
+O desbalanceamento observado reflete características intrínsecas de cada modalidade. 
+A predominância de neutras em Renda Fixa (90,0%) é consistente com a menor volatilidade 
+desse mercado, cujos ativos respondem principalmente a indicadores macroeconômicos estruturais 
+como Selic e inflação, com divulgação predominantemente descritiva. Os FIIs apresentam distribuição 
+intermediária (65,0% neutras), característica de sua natureza híbrida entre renda fixa e variável. 
+O maior equilíbrio em Ações (45,7% neutras) decorre da alta sensibilidade desse mercado a eventos
+corporativos e mudanças nas expectativas econômicas. A opção por preservar a distribuição natural 
+garante avaliação em condições representativas do cenário real, o que aumenta a 
+validade ecológica da ferramenta.
 
 Como forma de avaliar a consistência desse processo, a concordância
 entre os avaliadores foi mensurada por meio do coeficiente de Fleiss
@@ -238,7 +270,7 @@ recente [@maritaca_modelos]. Por fim, o **Sabiazinho 3** é um modelo
 projetado para aplicações que priorizam velocidade e custo
 [@maritaca_modelos].
 
-Essas LLMs são baseadas na arquitetura Transformer, com diferenças em
+Esses LLMs são baseados na arquitetura Transformer, com diferenças em
 capacidade de resolução de tarefas complexas, cobertura linguística e
 suporte multimodal. GPT-5.1 e GPT-5-mini são *reasoning models*
 otimizados para tarefas que exigem múltiplas etapas de processamento
@@ -406,7 +438,7 @@ como pertencentes a uma classe em relação ao total de instâncias
 atribuídas a essa classe. Em cenários multiclasse, a métrica é obtida
 por meio da média aritmética das precisões individuais de cada classe
 [@caseli2024processamento]. O ***F1-Score*** corresponde à média
-harmônica entre a precisão e o recall, O f1-Score é especialmente útil
+harmônica entre a precisão e o recall. O ***F1-Score*** é especialmente útil
 em contextos com classes desbalanceadas, pois considera simultaneamente
 erros de falso positivo e falso negativo [@caseli2024processamento]. As
 métricas encontram-se normalizadas no intervalo $[0,1]$, no qual valores
@@ -438,7 +470,7 @@ embora o *GPT-4o* seja um modelo de maior porte e capacidade geral, o
 comparável em determinados contextos, especialmente quando associado a
 *prompts* bem estruturados e adequados à tarefa.
 
-Ao incorporar o custo à análise, conforme valores apresentado na
+Ao incorporar o custo à análise, conforme valores apresentados na
 Tabela [\[tab:preco\]](#tab:preco){reference-type="ref"
 reference="tab:preco"}, observa-se que o desempenho adicional do
 *GPT-4o* está associado a um custo substancialmente mais elevado por
@@ -518,8 +550,8 @@ comparativo com a ferramenta mais difundida na área (i.e.,
 *FinBERT-PT-BR* [@santos2023finbert]). A avaliação foi realizada com o
 mesmo *dataset* e no mesmo ambiente computacional descritos na
 Seção [3.4](#subsec:pipeline-experimental){reference-type="ref"
-reference="subsec:pipeline-experimental"}. Diferentemente dos modelos
-baseados em API, o *FinBERT-PT-BR* foi executado localmente, por se
+reference="subsec:pipeline-experimental"}.   Diferentemente dos modelos baseados em API, o *FinBERT-PT-BR*
+foi executado localmente, por se
 tratar de um modelo disponibilizado pela biblioteca *Hugging Face*, o
 que elimina custos e latências associadas a requisições externas. Nessas
 condições, o modelo levou aproximadamente 18,5 segundos para classificar
@@ -557,14 +589,14 @@ investidor brasileiro, especialmente na análise de notícias relacionadas
 abordagem generalista no tratamento do sentimento financeiro revela
 limitações importantes. *AraraFin*, por sua vez, considera as nuances
 semânticas e contextuais específicas do mercado nacional, e demonstra
-ser mais adequado como ferramenta de apoio à tomada de decisão.
+ser mais adequada como ferramenta de apoio à tomada de decisão.
 
 # Conclusão
 
 Este trabalho apresentou a *AraraFin*, uma solução baseada em LLMs para
 análise de sentimentos no mercado financeiro brasileiro, com
 classificação sensível ao domínio de investimento. Os resultados
-demonstraram superioridade consistente sobre o *FinBERT-PT-BR* em todas
+demonstraram desempenho superior ao do *FinBERT-PT-BR* em todas
 as modalidades, com ganhos de acurácia superiores a 100% em FIIs e Renda
 Fixa, e de aproximadamente 12% em Ações. A abordagem baseada em *prompt
 engineering* com segmentação por domínio mostrou-se uma alternativa
@@ -573,14 +605,17 @@ eliminar a necessidade de grandes conjuntos de dados rotulados e
 viabilizar a incorporação de conhecimento de domínio diretamente nas
 instruções fornecidas ao modelo.
 
-A ferramenta preenche uma lacuna significativa na literatura, marcada
+A ferramenta contribui para preencher uma lacuna identificada na literatura, marcada
 pela escassez de soluções voltadas à Análise de Sentimentos em textos
 financeiros escritos em português: um domínio dinâmico e repleto de
-nuances específicas. Além disso, a *AraraFin* se destaca ao oferecer
-maior transparência, e contrasta outras ferramentas frequentemente
-descritas como "caixas-pretas", conforme apontado por [@jim2024recent].
+nuances específicas. Além disso, a *AraraFin* oferece maior transparência nas classificações em relação
+a ferramentas frequentemente descritas como "caixas-pretas", conforme
+apontado por [@jim2024recent].
 A aplicação desenvolvida evidencia as justificativas que sustentam cada
-classificação, por isso promove uma maior confiabilidade.
+classificação, por isso promove uma maior confiabilidade. Este trabalho
+disponibiliza ainda, como contribuição à comunidade, o *dataset* anotado
+manualmente com 628 notícias financeiras classificadas por domínio de
+investimento[^1], com o objetivo de fomentar pesquisas futuras neste campo.
 
 De modo geral, os resultados obtidos foram satisfatórios, especialmente
 pela capacidade da solução de lidar com eventos cuja carga semântica
@@ -590,7 +625,7 @@ desenvolvimentos futuros com amplo potencial de evolução.
 
 Espera-se que versões futuras da ferramenta incorporem dados
 multimodais, tais como áudios, vídeos e imagens, e ampliem a cobertura
-analítica. Além disso, pretende-se aprimorar os *prompts* utilizados
+analítica. O refinamento das diretrizes de anotação para o domínio de Renda Fixa constitui uma direção prioritária, com vistas a elevar a concordância entre avaliadores nesse subdomínio. Ainda assim, mesmo com concordância razoável ($\kappa = 0{,}35$), a *AraraFin* superou o *FinBERT-PT-BR* em mais de 100% nesse domínio — resultado expressivo dado que, por sua natureza, Renda Fixa é o segmento de menor volatilidade e impacto entre os analisados. Além disso, pretende-se aprimorar os *prompts* utilizados
 para incluir dados históricos e indicadores macroeconômicos atualizados
 dinamicamente. Essa abordagem poderá contribuir significativamente para
 o desempenho e a precisão das análises. Por fim, é importante destacar
